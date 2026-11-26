@@ -1,0 +1,23 @@
+---
+title: "Best Practices for Software Development"
+date: 2026-11-26
+date-modified: last-modified
+draft: true
+author:
+  - Henrike Wiemker
+categories: ["Reproducibility", Tips and Tricks", "Collaboration", "Git",]
+---
+
+# Introduction
+
+This material is meant to give an overview over best practices in software development. It's kept on a general level to be relevant for people writing code in various different contexts.
+Hopefully you find it useful no matter if you are writing a little script to transfor a set of data or a big web applications for thousands of users.
+As this is written in late 2026 when already a lot of code is produced by AI agents rather than humans, we will look at the different practices from that perspective as well.
+
+## Structure
+
+The field of software best practices is broad and this overview is meant to give a bit of everything. It starts with advice on details that is valid for basically every line of code
+and then goes into a bigger and bigger perspective. In the end, we will look at practices to follow on a project level and the whole process of software development.
+
+
+
