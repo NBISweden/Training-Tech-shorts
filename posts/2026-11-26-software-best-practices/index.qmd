@@ -8,7 +8,7 @@ author:
 categories: ["Reproducibility", Tips and Tricks", "Collaboration", "Git",]
 ---
 
-# Introduction
+## Introduction
 
 This material is meant to give an overview over best practices in software development. It's kept on a general level to be relevant for people writing code in various different contexts.
 Hopefully you find it useful no matter if you are writing a little script to transfor a set of data or a big web applications for thousands of users.
@@ -16,8 +16,23 @@ As this is written in late 2026 when already a lot of code is produced by AI age
 
 ## Structure
 
-The field of software best practices is broad and this overview is meant to give a bit of everything. It starts with advice on details that is valid for basically every line of code
-and then goes into a bigger and bigger perspective. In the end, we will look at practices to follow on a project level and the whole process of software development.
+The field of software best practices is broad and this overview is meant to give a bit of everything. It starts with advice on details that is valid for basically every line of codeand then goes into a bigger and bigger perspective. In the end, we will look at practices to follow on a project level and the whole process of software development.
 
+## The line level
 
+There are three things to think about in every line of code. The purpose of all of them is to make your code as readable and easy to understand as possible.
+
+1. Naming conventions
+If there are conventions for naming things in the programming language you are using - follow those. This can be about the use of camelCase versus snake_case versus kebab-case, the use of capital letters or the naming structure.
+Try to make names as explanatory as possible. Preferably, a name can already tell the reader what to expect. For example:
+- a function called "isLeapYear" will give you a boolean
+- a variable called "yearsWithData" will probably be an array
+
+2. Code style
+Depending on your programming language there can be more or less freedom on how to deal with indentation, line breaks etc. The more freedom, the more important to limit yourself to a set of rules. Be consistent in how you format your code and preferably follow the conventions for your language.
+To make your life easier, use a linter for this: It's a little program that you can provide with a set of formatting rules and that you run over your code. It will either warn you if you don't follow your rules or format the code for you (you choose).
+
+3. Comments
+In general it's good practice to add comments to parts of your code that can be hard to understand for others or future you. In those cases focus on the WHY. Explain why you are covering (or ignoring) a certain edge case or if there is any background knowledge necessary to understand why the code is written in a certain way.
+You can also add comments explaining WHAT will happen in the next lines of code. It's a question of taste how much to use these. I recommend adding them when they function like subheadings would in a text. They should improve the readability of your code file and give orientation rather than producing noise.
 
