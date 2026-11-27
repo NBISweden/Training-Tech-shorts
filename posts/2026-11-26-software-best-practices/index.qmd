@@ -36,3 +36,24 @@ To make your life easier, use a linter for this: It's a little program that you 
 In general it's good practice to add comments to parts of your code that can be hard to understand for others or future you. In those cases focus on the WHY. Explain why you are covering (or ignoring) a certain edge case or if there is any background knowledge necessary to understand why the code is written in a certain way.
 You can also add comments explaining WHAT will happen in the next lines of code. It's a question of taste how much to use these. I recommend adding them when they function like subheadings would in a text. They should improve the readability of your code file and give orientation rather than producing noise.
 
+
+
+## The block level
+
+These three concepts are good to have in mind when writing bigger chunks of code:
+
+1. DRY - Don't repeat yourself
+
+When you find yourself writing the same logic that you already have written in another part of your code - try to make it reusable. Move the shared logic to a function, component, module or whatever would be the suitable alternative in your context and programming language. It will hopefully reduce the amount of code that you need to write, read and maintain and it will hopefully make your code more robust: If you later find that there was an error in your logic you have to fix it only in one place instead of remembering all the copies of it in the code. 
+However, as with most of these rather general ways of thinking, you shouldn't focus on it _too_ strictly. Sometimes, moving parts of the code into reusable snippets can make the code overly complicated and harder to follow. That's of course not the goal either. A good rule of thumb can be: It's okay to repeat something once. When you are about to repeat it _again_ it's time to make it reusable. 
+
+2. KISS - Keep it simple, stupid
+Try to make your code as easy to follow as possible. This will help future you and anyone else who wants to read and understand your code. Sometimes, it can be appealing to solve things in a particularly clever or abstract way but that isn't necessarily the best way of solving things. Don't aim for clever, aim for clear. Keep your solution as simple as possible, you're not writing code to show off but to solve a problem. 
+
+3. YAGNI - You ain't gonna need it
+Only write the code that you need right now. Focus on the cases and problems you want to solve now, don't try to imagine all kinds of other possible future use cases. If you don't know for sure that you will need a certain piece of code, don't write it. 
+Again, this rule shouldn't be taken overly serious: Of course it can be good to anticipate the future and try tp prepare your code for use cases that you _assume_ will arise in the future. But do this within limits.
+
+### The AI-check: Is this still relevant?
+Yes, it is. As long as you assume that you will read and maintain your code manually to some degree, it's worth to try to keep the code easy to understand. The three principles mentioned all serve that purpose. Also, AI agents tend to break all of these rules when producing code: They repeat themselves, overcomplicate things and happily invent use cases that you didn't ask for. So having these principles in mind is certainly important when dealing with code produced by AI.
+
