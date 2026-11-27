@@ -60,3 +60,27 @@ Again, this rule shouldn't be taken overly serious: Of course it can be good to 
 ### The AI-check: Is this still relevant?
 Yes, it is. As long as you assume that you will read and maintain your code manually to some degree, it's worth to try to keep the code easy to understand. The three principles mentioned all serve that purpose. Also, AI agents tend to break all of these rules when producing code: They repeat themselves, overcomplicate things and happily invent use cases that you didn't ask for. So having these principles in mind is certainly important when dealing with code produced by AI.
 
+
+
+## The file level
+
+When your code starts stretching over several files and becomes a project rather than just a script complexity rises. That makes it important to keep these two things in mind:
+
+1. Write tests
+When it comes to writing tests, there is a wide range of how people deal with it in practice. Some projects survive entirely without tests, others aim for a test coverage of 100% and want to have tests for every single piece of logic in the code. There is even the concept of test driven development (TDD) where you start off with defining your test cases and writing tests and _then_ write the code that will make the tests pass. You should try to find a middle ground here.
+In general, tests are helpful because they make your code more robust. For example, they will prevent cases where the code silently produces wrong results because you had an error in your logic. They can also ensure that new parts of your software work correctly together with already existing parts. Thinking about test cases can make you think about the edge cases that you might have missed when writing the actual code.
+
+### How do I know which parts of my code need a test?
+If you find yourself testing a certain part of the functionality manually over and over again, that's a good indicator that a test can save you time here. Also, if you once saw a part of your code break when you implemented another part, that's a good point to add a test - even though of course you rather would have caught that _before_ the error occured. In general, more or less every test is better than no test. If the threshold of starting to write tests seems too high because there would be so much to test, just start with one test somewhere. After a while you will develop a feeling for what kinds of logic should have tests and which can go without.
+
+2. Use lockfiles
+The bigger your code project gets the higher the chance that you rely on some other libraries or packages. If you want others to be able to seamlessly run your code you should pin down the versions of these dependencies, preferably in a lock file. The ecosystem for this looks different in different languages. In Jacascript and Typescript there are several package managers (npm being one of the most popular) that can read a `package.json` file. In that file you can manually or through the package manager add the version of any dependency you ar using. The package manager will then automatically generate a file `package-lock.json` that contains the specific version of every dependency **and sub-dependency** used in your project. These lock-files typically stretch over thousands of lines.
+
+An equivalant of this in Python would be `pyproject.toml` and package managers are e.g. "uv" and "pixi". The most basic way to pin dependencies in Python is a `requirements.txt` file even though that's not a real lock file. Still it will inform anyone looking at the code which versions of dependencies should be used.
+
+### A note on versions
+Software versions are typically specified using "semantic versioning" following the pattern major.minor.patch that results in e.g. v1.2.3. It can be common practice to not pin down the _exact_ version down to the patch level but rather specifying "this or any higher available patch version". In Javascript this looks like `"^1.2.3"` with the caret in the beginning. The Python equivalent is `~=1.2.3`. There are also ways to specify ranges, i.e. "higher than this but lower than that version". You should find out what is reasonable and necessary in your context to make it possible for others to run your code.
+
+### The AI-check: Is this still relevant?
+Yes, maybe even more than before. If you let AI write your code, tests become part of your specification. AI can also write the tests for you (which actually might lower the threshold for you to start using test). But it's still you who needs to define the test cases, specify what's needed and how the code should behave in certain edge cases. A test takes a limited input and compares the output to what would be the expected output. But only _you_ can know for sure what that expected output would look like. 
+Even lockfiles are still a good idea to use despite AI producing the code. Agents have a tendency to add dependencies to  project that might not be needed, or to use older versions of certain libraries than there are available. If nothing else, a lockfile will make this transparent so that you can catch it if it doesn't follow your intention.
