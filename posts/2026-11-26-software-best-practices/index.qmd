@@ -36,6 +36,9 @@ To make your life easier, use a linter for this: It's a little program that you 
 In general it's good practice to add comments to parts of your code that can be hard to understand for others or future you. In those cases focus on the WHY. Explain why you are covering (or ignoring) a certain edge case or if there is any background knowledge necessary to understand why the code is written in a certain way.
 You can also add comments explaining WHAT will happen in the next lines of code. It's a question of taste how much to use these. I recommend adding them when they function like subheadings would in a text. They should improve the readability of your code file and give orientation rather than producing noise.
 
+### The AI-check: Is this still relevant?
+Yes, it is. All of this advice has the goal to make your code more readable and easier to understand, no matter if you have written the code manually or let an AI produce it. As long as you assume that you will still read the code that an AI might procuce for you it is worth following these best practices. Even AI agents reading your code will have an easier time understanding it correctly when the code follows these best practices.
+
 
 
 ## The block level
