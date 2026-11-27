@@ -84,3 +84,36 @@ Software versions are typically specified using "semantic versioning" following 
 ### The AI-check: Is this still relevant?
 Yes, maybe even more than before. If you let AI write your code, tests become part of your specification. AI can also write the tests for you (which actually might lower the threshold for you to start using test). But it's still you who needs to define the test cases, specify what's needed and how the code should behave in certain edge cases. A test takes a limited input and compares the output to what would be the expected output. But only _you_ can know for sure what that expected output would look like. 
 Even lockfiles are still a good idea to use despite AI producing the code. Agents have a tendency to add dependencies to  project that might not be needed, or to use older versions of certain libraries than there are available. If nothing else, a lockfile will make this transparent so that you can catch it if it doesn't follow your intention.
+
+
+
+## The project level
+When your code becomes a bigger project best practices dealing with the process of software development become relevant. I'll focus on five of them.
+
+1. Containers
+Lock files that pin down your dependencies improve the reproducibility of your code but they still can lead to different results for people running the code in different environments, e.g. a Linux computer versus a Mac. Containers solve this problem because they give you a whole "environment in a box", including the operating system and all dependencies. Using containers thus makes it easier to collaborate with others on a code project and for others to run your code in their own environment. 
+
+2. Version control / Git
+Version control makes it possible for you to track your changes and thus works like a safety net. If you break something there is an earlier, working version of the code that you easily can go back to. This safety net becomes extra strong if you not only use version control locally on your machine but also sync your repository to a remote place like GitHub. 
+Version control lets you keep a working version of the code on a main branch while you are experimenting on new features on a separate branch. That also makes collaboration with others easier as you can work in parallel on different branches. 
+If you work on a project that is already released and used by others version control will make it easy for you to track the changes that you have made to the software prior to every new release. 
+
+3. Pull requests and code reviews
+If you use version control you can develop the habit of creating a pull request for every piece of new code that you want to add to your working version of the project. Before the pull request gets merged to the main branch you ask someone for review. Feedback from others will improve your code and gives you the opportunity to learn which makes it extremely valuable for your personal development.
+Creating pull request also helps you structuring your work because it forces you to reflect on what pieces of code together become a reasonable chunk that you would want feedback for.
+
+4. Automating checks
+Many of the things that you do regularly during software development can be automated to free some of your personal brain memory: you don't need to remember them because they happen automatically. Good examples for this are linting and formatting, building your code (in both development mode and production mode if they exist in your project) and running tests that you have written. Running all these checks regularly makes you code more robust because they will warn you as soon as anything breaks.
+Automating these checks is a core part of what is called "Continuous Integration" that has the aim to release changes in the code continuously instead of every now and then in big releases. That only becomes possible because all checks are running automatically.
+GitHub makes it very easy to automate these by using GitHub Actions. They enable you to trigger checks by various events, for example with every commit, every pull request etc. You decide when to trigger what depending on your needs in every project.
+
+5. Agile thinking
+The core of agile thinking is to divide your work into smaller (and even smaller) tasks. Every task, when fulfilled, should add some value to the project. This way of thinking helps you structuring your work and can make it easier to get going when what you want to build seems like a huge mountain of work just right in front of you. 
+It also helps to identify what is the most essential part of what you are building, the simplest possible solution that still serves your biggest needs. Aiming for this "minimum viable product" will make it easier to achieve progress when working on a bigger software project.
+
+### The AI-check: is this still relevant?
+Containers - yes. No matter who writes the code, you still want it to be reusable for others.
+Version control - yes, even more. When agents produce your code the option to go back to a previous, working version becomes even more important. It also makes it transparent what the agent has changed when they do so.
+Pull requests and code reviews - yes, even more. If it's not you who writes the code but an agent, the habit of letting others check it becomes even more important. Of course in that case _you_ should always be the first person to review the agent's code _before_ you bother anyone else with it. Also, you can take advantage of agents doing a code review for you for those cases where you can't identify anyone else who would be available for a code review.
+Automating checks - yes, even more important. When changes to the codebase happen quicker because the code is generated by agents the automated checks are a way of constantly checking your code's quality.
+Agile thinking - yes, even more important. If you prompt an agent with a small and well-scoped tasks the result will most likely be more correct and useful than if you prompt it with a broad description of a whole project.
