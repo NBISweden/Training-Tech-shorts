@@ -6,10 +6,10 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Tomas">
-<meta name="dcterms.date" content="2024-05-14">
+<meta name="author" content="Henrike Wiemker">
+<meta name="dcterms.date" content="2026-11-26">
 
-<title>Quarto to Confluence – RSE Tools</title>
+<title>Best Practices for Software Development – RSE Tools</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -27,41 +27,6 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
-}
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -191,11 +156,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <h1 class="title">Quarto to Confluence</h1>
+      <h1 class="title">Best Practices for Software Development</h1>
                                 <div class="quarto-categories">
-                <div class="quarto-category">Quarto</div>
-                <div class="quarto-category">Literate programming</div>
-                <div class="quarto-category">Confluence</div>
+                <div class="quarto-category">Reproducibility</div>
+                <div class="quarto-category">Tips and Tricks</div>
+                <div class="quarto-category">Collaboration</div>
+                <div class="quarto-category">Git</div>
               </div>
                   </div>
   </div>
@@ -206,14 +172,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <div>
       <div class="quarto-title-meta-heading">Author</div>
       <div class="quarto-title-meta-contents">
-               <p>Tomas </p>
+               <p>Henrike Wiemker </p>
             </div>
     </div>
       
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">May 14, 2024</p>
+        <p class="date">November 26, 2026</p>
       </div>
     </div>
     
@@ -240,137 +206,111 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>As of Quarto version 1.3 there is support for <a href="https://quarto.org/docs/publishing/confluence.html">publishing documents to Confluence</a>. Quarto can be used to publish single pages or entire Quarto projects to Confluence.</p>
-<section id="preparations" class="level3">
-<h3 class="anchored" data-anchor-id="preparations">Preparations</h3>
-<section id="atlassian-token" class="level4">
-<h4 class="anchored" data-anchor-id="atlassian-token">Atlassian token</h4>
-<p>Before publishing a document, you need to <a href="https://id.atlassian.com/manage-profile/security/api-tokens">create an atlassian wiki token</a>. Save the token as you will be prompted for it upon publication.</p>
+<p>This material is meant to give an overview of best practices in software development. It’s kept on a general level to be relevant for people writing code in various different contexts. Hopefully you find it useful no matter if you are writing a little script to transform a set of data or a big web application for thousands of users. As this is written in late 2026 when already a lot of code is produced by AI agents rather than humans, we will look at the different practices from that perspective as well.</p>
 </section>
+<section id="structure" class="level2">
+<h2 class="anchored" data-anchor-id="structure">Structure</h2>
+<p>The field of software best practices is broad and this overview is meant to give a bit of everything. It starts with advice on details that is valid for basically every line of code and then goes into a bigger and bigger perspective. In the end, we will look at practices to follow on a project level and the whole process of software development.</p>
 </section>
-<section id="the-quarto-document" class="level3">
-<h3 class="anchored" data-anchor-id="the-quarto-document">The Quarto document</h3>
-<p>To make a document a target for publication in confluence, add the <code>confluence-html</code> document format to the header:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> Confluence Demo</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> confluence-html</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">## Overview</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>Write your content in Quarto documents and publish to Confluence.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="publication-from-local-client" class="level3">
-<h3 class="anchored" data-anchor-id="publication-from-local-client">Publication from local client</h3>
-<p>This section describes how to render and publish documents from your local client.</p>
-<section id="render-and-preview" class="level4">
-<h4 class="anchored" data-anchor-id="render-and-preview">Render and preview</h4>
-<p>Assuming the document name is <code>index.qmd</code>, you can first <strong>render</strong> the document locally to make sure everything looks ok.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render index.qmd</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The <strong>preview</strong> command lets you modify the document and view re-rendered changes in real time:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> preview index.qmd <span class="at">--port</span> 8888</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>It is recommended you manually assign a port number, else Quarto will pick a random number for you.</p>
-</section>
-<section id="publish" class="level4">
-<h4 class="anchored" data-anchor-id="publish">Publish</h4>
-<p>To <strong>publish</strong> simply run</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> publish index.qmd</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Upon first publication, you will be prompted for your Confluence domain, email, login token and publication destination. For SciLifeLab, the domain is <code>https://scilifelab.atlassian.net</code>. The destination is chosen by navigating to the wiki page of interest and pasting it in at the prompt. The document will then be published relative to the chosen wiki page.</p>
-</section>
-</section>
-<section id="publishing-from-uppmax" class="level3">
-<h3 class="anchored" data-anchor-id="publishing-from-uppmax">Publishing from UPPMAX</h3>
-<p>Technically, it should be possible to install Quarto on Uppmax from a <a href="https://quarto.org/docs/download/">Quarto package file</a>. However, Quarto relies on GLIBC version&gt;=2.18 which is currently unavailable on UPPMAX. A workaround is to generate an Apptainer image from which to run Quarto. This requires packaging Quarto with necessary dependencies, including R packages and a recent TeX distribution.</p>
-<section id="render" class="level4">
-<h4 class="anchored" data-anchor-id="render">Render</h4>
-<p>With an Apptainer image <code>/path/to/quarto.simg</code>, the following code will render the document, optionally setting the execution directory:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QUARTO_IMAGE</span><span class="op">=</span>/path/to/quarto.simg</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--home</span> <span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span> <span class="va">${QUARTO_IMAGE}</span> bash <span class="at">-c</span> <span class="st">'set -euo pipefail;  quarto render index.qmd --execute-dir $(pwd)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="preview" class="level4">
-<h4 class="anchored" data-anchor-id="preview">Preview</h4>
-<p>Previewing could be done by firing up a browser on UPPMAX, but a better alternative is to employ port forwarding to display the output on your client. Run preview as follows:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--env</span> PATH=/conda_env/bin/:<span class="va">$PATH</span> <span class="dt">\</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>          <span class="va">$QUARTO_IMAGE</span> quarto preview <span class="at">--no-browser</span> <span class="at">--port</span> 8888 <span class="dt">\</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">--execute-dir</span> <span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span>/..</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Assuming you are on <code>rackham1</code>, on your client run</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-f</span> <span class="at">-N</span> <span class="at">-L</span> 8888:localhost:8888 rackham1.uppmax.uu.se</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>to setup port forwarding. Now you can preview your Quarto document by navigating to <code>https://localhost:8888</code>.</p>
-</section>
-<section id="previewing-from-a-compute-node" class="level4">
-<h4 class="anchored" data-anchor-id="previewing-from-a-compute-node">Previewing from a compute node</h4>
-<p>Some Quarto documents run heavy computations and should in these cases be rendered/previewed from a compute node. However, this would require setting up a double port forward. Fortunately, there exists an SSH configuration called <a href="https://en.wikibooks.org/wiki/OpenSSH/Cookbook/Proxies_and_Jump_Hosts">JumpHost</a> that eliminates this step.</p>
-<p>Edit your <code>.ssh/config</code> file to contain the following:</p>
-<pre class="ssh-config"><code>Host r*.uppmax.uu.se
-    User username
-    ProxyJump rackham1.uppmax.uu.se</code></pre>
-<p>This allows you to access a compute node directly from your client. For instance, if you are running a job on <code>r111</code>, run the preview command as above, and change the port forward command to</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-f</span> <span class="at">-N</span> <span class="at">-L</span> 8888:localhost:8888 r111.uppmax.uu.se</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="publish-1" class="level4">
-<h4 class="anchored" data-anchor-id="publish-1">Publish</h4>
-<p>Publishing from UPPMAX is done by running</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QUARTO_IMAGE</span><span class="op">=</span>/path/to/quarto.simg</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--home</span> <span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span> <span class="va">${QUARTO_IMAGE}</span> bash <span class="at">-c</span> <span class="st">'set -euo pipefail;  quarto publish index.qmd --execute-dir $(pwd)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-</section>
-</section>
-<section id="examples" class="level2">
-<h2 class="anchored" data-anchor-id="examples">Examples</h2>
-<details>
-<summary>
-Example upload instructions
-</summary>
-<p>Use this link when asked where to put you page: https://scilifelab.atlassian.net/wiki/spaces/EBT/pages/2899836938/Quarto+examples</p>
-<p>Give the page a name on this format with your name to make it unique: “Quarto_example-Tomas”</p>
-</details>
-<section id="publishing-quarto-projects-as-confluence-pages" class="level3">
-<h3 class="anchored" data-anchor-id="publishing-quarto-projects-as-confluence-pages">Publishing Quarto projects as Confluence pages</h3>
+<section id="the-line-level" class="level2">
+<h2 class="anchored" data-anchor-id="the-line-level">The line level</h2>
+<p>There are three things to think about in every line of code. The purpose of all of them is to make your code as readable and easy to understand as possible.</p>
+<ol type="1">
+<li>Naming conventions</li>
+</ol>
+<p>If there are conventions for naming things in the programming language you are using - follow those. This can be about the use of camelCase versus snake_case versus kebab-case, the use of capital letters or the naming structure. Try to make names as explanatory as possible. Preferably, a name can already tell the reader what to expect. For example:</p>
 <ul>
-<li>Confluence page: <a href="https://scilifelab.atlassian.net/wiki/spaces/EBT/pages/2902917121/Quarto+example+-+Mahesh">https://scilifelab.atlassian.net/wiki/spaces/EBT/pages/2902917121/Quarto+example+-+Mahesh</a></li>
-<li>Quarto project code: <a href="https://github.com/mahesh-panchal/quarto-confluence-project">https://github.com/mahesh-panchal/quarto-confluence-project</a></li>
+<li>a function called “isLeapYear” will give you a boolean</li>
+<li>a variable called “yearsWithData” will probably be an array</li>
 </ul>
-<p>The aim was to test a varied selection of quarto markup and interactive elements as well as raw output to and see what is supported by the Quarto to Confluence conversion.</p>
-<p>Pixi was used to create the quarto environment.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> init <span class="at">-c</span> conda-forge <span class="at">-c</span> bioconda</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> add quarto jupyter ipyleaflet plotly pandas statsmodels jupyter-cache</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Quarto was then used to create a confluence project.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> shell</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> create project confluence .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>This was then published to Confluence using:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> publish confluence</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>where I was asked to provide the domain <code>https://scilifelab.atlassian.net</code>, followed by my username, an API token (A link to the page was provided to create one), and finally the url path to where I wanted to publish <code>https://scilifelab.atlassian.net/wiki/spaces/EBT/pages/2902917121/Quarto+example+-+Mahesh</code>. As I was unsure if I would overwrite the work of others I created this page first after quarto indicated the folder didn’t exist.</p>
-<p>I was also instructed by quarto to</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> install chromium</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>At this point Quarto began rendering, but hung at the second page. The issue was localized to creating the mermaid diagram. After converting the mermaid diagram to a code block <code>{.mermaid}</code> the project successfully published to confluence.</p>
-<p>Several things didn’t render although might be achievable in other ways:</p>
-<ul>
-<li>Mermaid diagram rendering failed locally and didn’t upload as an image.</li>
-<li>Interactive plotting failed. Perhaps this needs to be embedded as an attachment.</li>
-<li>Interactive map did not produce any kind of map, even a static image.</li>
-<li>References did not work.</li>
-<li>Column layout did not work.</li>
-</ul>
+<ol start="2" type="1">
+<li>Code style</li>
+</ol>
+<p>Depending on your programming language there can be more or less freedom on how to deal with indentation, line breaks etc. The more freedom, the more important to limit yourself to a set of rules. Be consistent in how you format your code and preferably follow the conventions for your language. To make your life easier, use a linter for this: It’s a little program that you can provide with a set of formatting rules and that you run over your code and that will warn you if you don’t follow them. A formatter can even rewrite the code for you to match the rules.</p>
+<ol start="3" type="1">
+<li>Comments</li>
+</ol>
+<p>In general it’s good practice to add comments to parts of your code that can be hard to understand for others or future you. In those cases focus on the WHY. Explain why you are covering (or ignoring) a certain edge case or if there is any background knowledge necessary to understand why the code is written in a certain way. You can also add comments explaining WHAT will happen in the next lines of code. It’s a question of taste how much to use these. I recommend adding them when they function like subheadings would in a text. They should improve the readability of your code file and give orientation rather than producing noise.</p>
+<section id="the-ai-check-is-this-still-relevant" class="level3">
+<h3 class="anchored" data-anchor-id="the-ai-check-is-this-still-relevant">The AI-check: Is this still relevant?</h3>
+<p>Yes, it is. All of this advice has the goal to make your code more readable and easier to understand, no matter if you have written the code manually or let an AI produce it. As long as you assume that you will still read the code that an AI might produce for you it is worth following these best practices. Even AI agents reading your code will have an easier time understanding it correctly when the code follows these best practices.</p>
 </section>
-<section id="quarto-document" class="level3">
-<h3 class="anchored" data-anchor-id="quarto-document">Quarto document</h3>
-<ul>
-<li>Confluence page: <a href="https://scilifelab.atlassian.net/wiki/spaces/EBT/pages/2901409802/Quarto+example+-+Verena">https://scilifelab.atlassian.net/wiki/spaces/EBT/pages/2901409802/Quarto+example+-+Verena</a></li>
-<li>Quarto code: <a href="https://github.com/NBISweden/Training-Tech-shorts/posts/quarto-to-confluence/quarto-example-verena">quarto-to-confluence/quarto-example-verena</a></li>
-</ul>
 </section>
-<section id="quarto-document-1" class="level3">
-<h3 class="anchored" data-anchor-id="quarto-document-1">Quarto document</h3>
-<ul>
-<li>Confluence page: <a href="https://scilifelab.atlassian.net/wiki/spaces/EBT/pages/2900295730/cormac">https://scilifelab.atlassian.net/wiki/spaces/EBT/pages/2900295730/cormac</a></li>
-<li>Quarto code: <a href="https://github.com/NBISweden/Training-Tech-shorts/posts/quarto-to-confluence/quarto-example-cormac">quarto-to-confluence/quarto-example-cormac</a></li>
-</ul>
+<section id="the-block-level" class="level2">
+<h2 class="anchored" data-anchor-id="the-block-level">The block level</h2>
+<p>These three concepts are good to have in mind when writing bigger chunks of code:</p>
+<ol type="1">
+<li>DRY - Don’t repeat yourself</li>
+</ol>
+<p>When you find yourself writing the same logic that you already have written in another part of your code - try to make it reusable. Move the shared logic to a function, component, module or whatever would be the suitable alternative in your context and programming language. It will hopefully reduce the amount of code that you need to write, read and maintain and it will hopefully make your code more robust: If you later find that there was an error in your logic you have to fix it only in one place instead of remembering all the copies of it in the code. However, as with most of these rather general ways of thinking, you shouldn’t focus on it <em>too</em> strictly. Sometimes, moving parts of the code into reusable snippets can make the code overly complicated and harder to follow. That’s of course not the goal either. A good rule of thumb can be: It’s okay to repeat something once. When you are about to repeat it <em>again</em> it’s time to make it reusable.</p>
+<ol start="2" type="1">
+<li>KISS - Keep it simple, stupid</li>
+</ol>
+<p>Try to make your code as easy to follow as possible. This will help future you and anyone else who wants to read and understand your code. Sometimes, it can be appealing to solve things in a particularly clever or abstract way but that isn’t necessarily the best way of solving things. Don’t aim for clever, aim for clear. Keep your solution as simple as possible, you’re not writing code to show off but to solve a problem.</p>
+<ol start="3" type="1">
+<li>YAGNI - You ain’t gonna need it</li>
+</ol>
+<p>Only write the code that you need right now. Focus on the cases and problems you want to solve now, don’t try to imagine all kinds of other possible future use cases. If you don’t know for sure that you will need a certain piece of code, don’t write it. Again, this rule shouldn’t be taken too seriously: Of course it can be good to anticipate the future and try to prepare your code for use cases that you <em>assume</em> will arise in the future. But do this within limits.</p>
+<section id="the-ai-check-is-this-still-relevant-1" class="level3">
+<h3 class="anchored" data-anchor-id="the-ai-check-is-this-still-relevant-1">The AI-check: Is this still relevant?</h3>
+<p>Yes, it is. As long as you assume that you will read and maintain your code manually to some degree, it’s worth trying to keep the code easy to understand. The three principles mentioned all serve that purpose. Also, AI agents tend to break all of these rules when producing code: They repeat themselves, overcomplicate things and happily invent use cases that you didn’t ask for. So having these principles in mind is certainly important when dealing with code produced by AI.</p>
 </section>
-<section id="quarto-document-2" class="level3">
-<h3 class="anchored" data-anchor-id="quarto-document-2">Quarto document</h3>
+</section>
+<section id="the-file-level" class="level2">
+<h2 class="anchored" data-anchor-id="the-file-level">The file level</h2>
+<p>When your code starts stretching over several files and becomes a project rather than just a script complexity rises. That makes it important to keep these two things in mind:</p>
+<ol type="1">
+<li>Write tests</li>
+</ol>
+<p>When it comes to writing tests, there is a wide range of how people deal with it in practice. Some projects survive entirely without tests, others aim for a test coverage of 100% and want to have tests for every single piece of logic in the code. There is even the concept of test-driven development (TDD) where you start off with defining your test cases and writing tests and <em>then</em> write the code that will make the tests pass. You should try to find a middle ground here. In general, tests are helpful because they make your code more robust. For example, they will prevent cases where the code silently produces wrong results because you had an error in your logic. They can also ensure that new parts of your software work correctly together with already existing parts. Thinking about test cases can make you think about the edge cases that you might have missed when writing the actual code.</p>
+<section id="how-do-i-know-which-parts-of-my-code-need-a-test" class="level3">
+<h3 class="anchored" data-anchor-id="how-do-i-know-which-parts-of-my-code-need-a-test">How do I know which parts of my code need a test?</h3>
+<p>If you find yourself testing a certain part of the functionality manually over and over again, that’s a good indicator that a test can save you time here. Also, if you once saw a part of your code break when you implemented another part, that’s a good point to add a test - even though of course you would rather have caught that <em>before</em> the error occurred. In general, more or less every test is better than no test. If the threshold of starting to write tests seems too high because there would be so much to test, just start with one test somewhere. After a while you will develop a feeling for what kinds of logic should have tests and which can go without.</p>
+<ol start="2" type="1">
+<li>Use lockfiles</li>
+</ol>
+<p>The bigger your code project gets the higher the chance that you rely on some other libraries or packages. If you want others to be able to seamlessly run your code you should pin down the versions of these dependencies, preferably in a lockfile. The ecosystem for this looks different in different languages. In Python, you can create <code>pyproject.toml</code> to specify versions of dependencies. Package managers like “uv” and “pixi” read this and create a lockfile that contains the specific version of every dependency <strong>and sub-dependency</strong> used in your project. The most basic way to pin dependencies in Python is a <code>requirements.txt</code> file even though that’s not a real lockfile. Still it will inform anyone looking at the code which versions of dependencies should be used.</p>
+</section>
+<section id="a-note-on-versions" class="level3">
+<h3 class="anchored" data-anchor-id="a-note-on-versions">A note on versions</h3>
+<p>Software versions are typically specified using “semantic versioning” following the pattern major.minor.patch that results in e.g.&nbsp;v1.2.3. It can be common practice to not pin down the <em>exact</em> version down to the patch level but rather to specify “this or any higher available patch version”, or using a range, i.e.&nbsp;“higher than this but lower than that version”. You should find out what is reasonable and necessary in your context to make it possible for others to run your code.</p>
+</section>
+<section id="the-ai-check-is-this-still-relevant-2" class="level3">
+<h3 class="anchored" data-anchor-id="the-ai-check-is-this-still-relevant-2">The AI-check: Is this still relevant?</h3>
+<p>Yes, maybe even more than before. If you let AI write your code, tests become part of your specification. AI can also write the tests for you (which actually might lower the threshold for you to start using tests). But it’s still you who needs to define the test cases, specify what’s needed and how the code should behave in certain edge cases. A test takes a limited input and compares the output to what would be the expected output. But only <em>you</em> can know for sure what that expected output would look like. Even lockfiles are still a good idea to use despite AI producing the code. Agents have a tendency to add dependencies to a project that might not be needed, or to use older versions of certain libraries than there are available. If nothing else, a lockfile will make this transparent so that you can catch it if it doesn’t follow your intention.</p>
+</section>
+</section>
+<section id="the-project-level" class="level2">
+<h2 class="anchored" data-anchor-id="the-project-level">The project level</h2>
+<p>When your code becomes a bigger project best practices dealing with the process of software development become relevant. I’ll focus on five of them.</p>
+<ol type="1">
+<li>Containers</li>
+</ol>
+<p>Lockfiles that pin down your dependencies improve the reproducibility of your code but they can still lead to different results for people running the code in different environments, e.g.&nbsp;a Linux computer versus a Mac. Containers solve this problem because they give you a whole “environment in a box”, including operating system libraries, tools and dependencies. Using containers thus makes it easier to collaborate with others on a code project and for others to run your code in their own environment.</p>
+<ol start="2" type="1">
+<li>Version control / Git</li>
+</ol>
+<p>Version control makes it possible for you to track your changes and thus works like a safety net. If you break something there is an earlier, working version of the code that you can easily go back to. This safety net becomes extra strong if you not only use version control locally on your machine but also sync your repository to a remote place like GitHub. Version control lets you keep a working version of the code on a main branch while you are experimenting on new features on a separate branch. That also makes collaboration with others easier as you can work in parallel on different branches. If you work on a project that is already released and used by others version control will make it easy for you to track the changes that you have made to the software prior to every new release.</p>
+<ol start="3" type="1">
+<li>Pull requests and code reviews</li>
+</ol>
+<p>If you use version control you can develop the habit of creating a pull request for every piece of new code that you want to add to your working version of the project. Before the pull request gets merged to the main branch you ask someone for review. Feedback from others will improve your code and give you the opportunity to learn which makes it extremely valuable for your personal development. Creating pull requests also helps you structure your work because it forces you to reflect on what pieces of code together become a reasonable chunk that you would want feedback for.</p>
+<ol start="4" type="1">
+<li>Automating checks</li>
+</ol>
+<p>Many of the things that you do regularly during software development can be automated to free some of your personal brain memory: you don’t need to remember them because they happen automatically. Good examples for this are linting and formatting, building your code (in both development mode and production mode if they exist in your project) and running tests that you have written. Running all these checks regularly makes your code more robust because they will warn you as soon as anything breaks. Automating these checks is a core part of what is called “Continuous Integration / Continuous Delivery” (“CI/CD”) that has the aim to merge changes into the main branch and release them continuously instead of every now and then in big chunks. That only becomes possible because all checks are running automatically. GitHub makes it very easy to automate these by using GitHub Actions. They enable you to trigger checks by various events, for example with every commit, every pull request etc. You decide when to trigger what depending on your needs in every project.</p>
+<ol start="5" type="1">
+<li>Agile thinking</li>
+</ol>
+<p>The core of agile thinking is to divide your work into smaller (and even smaller) tasks. Every task, when fulfilled, should add some value to the project. This way of thinking helps you structure your work and can make it easier to get going when what you want to build seems like a huge mountain of work just right in front of you. It also helps to identify what is the most essential part of what you are building, the simplest possible solution that still serves your biggest needs. Aiming for this “minimum viable product” will make it easier to achieve progress when working on a bigger software project.</p>
+<section id="the-ai-check-is-this-still-relevant-3" class="level3">
+<h3 class="anchored" data-anchor-id="the-ai-check-is-this-still-relevant-3">The AI-check: Is this still relevant?</h3>
 <ul>
-<li>Confluence page: <a href="https://scilifelab.atlassian.net/wiki/spaces/EBT/pages/2899869712/Quarto+example+-+Tomas">https://scilifelab.atlassian.net/wiki/spaces/EBT/pages/2899869712/Quarto+example+-+Tomas</a></li>
-<li>Quarto code:</li>
+<li><strong>Containers</strong> - yes. No matter who writes the code, you still want it to be reusable for others.</li>
+<li><strong>Version control</strong> - yes, even more. When agents produce your code the option to go back to a previous, working version becomes even more important. It also makes it transparent what the agent has changed when they do so.</li>
+<li><strong>Pull requests and code reviews</strong> - yes, even more. If it’s not you who writes the code but an agent, the habit of letting others check it becomes even more important. Of course in that case <em>you</em> should always be the first person to review the agent’s code <em>before</em> you bother anyone else with it. Also, you can take advantage of agents doing a code review for you for those cases where you can’t identify anyone else who would be available for a code review.</li>
+<li><strong>Automating checks</strong> - yes, even more important. When changes to the codebase happen quicker because the code is generated by agents the automated checks are a way of constantly checking your code’s quality.</li>
+<li><strong>Agile thinking</strong> - yes, even more important. If you prompt an agent with a small and well-scoped task the result will most likely be more correct and useful than if you prompt it with a broad description of a whole project.</li>
 </ul>
 
 
@@ -451,7 +391,7 @@ Example upload instructions
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/NBISweden\.github\.io\/Training-Tech-shorts\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
@@ -859,4 +799,4 @@ Example upload instructions
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/NBISweden/Training-Tech-shorts/edit/main/posts/2024-05-14-quarto-to-confluence/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/NBISweden/Training-Tech-shorts/blob/main/posts/2024-05-14-quarto-to-confluence/index.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/NBISweden/Training-Tech-shorts/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/NBISweden/Training-Tech-shorts/edit/main/posts/2026-11-26-software-best-practices/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/NBISweden/Training-Tech-shorts/blob/main/posts/2026-11-26-software-best-practices/index.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/NBISweden/Training-Tech-shorts/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
