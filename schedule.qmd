@@ -7,7 +7,7 @@ provided in NBIS Slack `#tech-group-rse-tools`.
 - 2027/03/25: TBD
 - 2027/03/11: TBD
 - 2027/02/25: TBD
-- 2027/02/11: TBD
+- 2027/02/11: Jonas - Formatters, Linters, and Pre-commit
 - 2027/01/28: Amrei - Closeread: Scrollytelling with Quarto
 - 2026/12/24: _Break for Winter_
 - 2026/12/10: Andrei - Introduction to Tidy Models
