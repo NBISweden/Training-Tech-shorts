@@ -2,7 +2,6 @@
 title: "Best Practices for Software Development"
 date: 2026-11-26
 date-modified: last-modified
-draft: true
 author:
   - Henrike Wiemker
 categories: ["Reproducibility", "Tips and Tricks", "Collaboration", "Git",]
