@@ -5,7 +5,7 @@ Meetings are over Zoom, Thursdays at 10.00. Meeting links are
 provided in NBIS Slack `#tech-group-rse-tools`.
 
 - 2027/03/25: TBD
-- 2027/03/11: TBD
+- 2027/03/11: Carl - Generalizable Machine Learning: On data leakage and validation best practices
 - 2027/02/25: TBD
 - 2027/02/11: Jonas - Formatters, Linters, and Pre-commit
 - 2027/01/28: Amrei - Closeread: Scrollytelling with Quarto
