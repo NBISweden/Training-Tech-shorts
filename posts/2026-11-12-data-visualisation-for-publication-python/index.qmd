@@ -126,27 +126,62 @@ The [pandas visualisation guide](https://pandas.pydata.org/docs/user_guide/visua
 Publication figures often mix plot types in an uneven layout. `GridSpec` divides the figure into a grid, and each axes can span several cells. Create the axes first, then pass each one to a Seaborn or Matplotlib function (this reuses `plt`, `sns` and `penguins` from the Seaborn section):
 
 ```python
-fig = plt.figure(figsize=(11, 5), layout="constrained")
-gs = fig.add_gridspec(2, 3)
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+sns.set_theme(style="whitegrid", context="talk")
+rng = np.random.default_rng(42)  # seeded, reproducible
+
+# --- load built-in datasets (cached after first download) ---
+penguins = sns.load_dataset("penguins").dropna()
+flights  = sns.load_dataset("flights")
+fmri     = sns.load_dataset("fmri")
+
+# --- the GridSpec layout: 2 rows x 3 columns ---
+fig = plt.figure(figsize=(16, 9), constrained_layout=True)
+gs  = fig.add_gridspec(2, 3, width_ratios=[1, 1.2, 1])
 
 ax_scatter = fig.add_subplot(gs[0, 0])
 ax_hist    = fig.add_subplot(gs[1, 0])
-ax_heat    = fig.add_subplot(gs[:, 1])   # all rows, column 1: spans both rows
-ax_density = fig.add_subplot(gs[0, 2])
-ax_bars    = fig.add_subplot(gs[1, 2])
+ax_heat    = fig.add_subplot(gs[:, 1])   # middle column: spans BOTH rows
+ax_line    = fig.add_subplot(gs[0, 2])
+ax_bars    = fig.add_subplot(gs[1, 2])   # bonus: grouped means with error bars
 
+# 1) SCATTER — penguins, colored by species
 sns.scatterplot(data=penguins, x="flipper_length_mm", y="body_mass_g",
-                hue="species", ax=ax_scatter, legend=False)
+                hue="species", ax=ax_scatter)
+ax_scatter.set_title("Scatter")
+
+# 2) HISTOGRAM — body mass distribution, stacked by species
 sns.histplot(data=penguins, x="body_mass_g", hue="species",
-             ax=ax_hist, legend=False)
-sns.heatmap(penguins.select_dtypes("number").corr(), annot=True, fmt=".2f",
-            cmap="vlag", center=0, ax=ax_heat, cbar=False)
-sns.kdeplot(data=penguins, x="flipper_length_mm", hue="species",
-            ax=ax_density, legend=False)
-sns.barplot(data=penguins, x="species", y="body_mass_g",
-            hue="species", legend=False, ax=ax_bars)
+             multiple="stack", ax=ax_hist)
+ax_hist.set_title("Histogram")
+
+# 3) HEATMAP — flights pivot: months x years, shared vmin/vmax
+pivot = flights.pivot(index="month", columns="year", values="passengers")
+sns.heatmap(pivot, cmap="viridis", cbar_kws={"label": "passengers"},
+            ax=ax_heat)
+ax_heat.set_title("Heatmap (spans 2 rows)")
+
+# 4) LINE — fmri signal over time by event type
+sns.lineplot(data=fmri, x="timepoint", y="signal", hue="event",
+             errorbar="se", ax=ax_line)
+ax_line.set_title("Line + uncertainty")
+
+# 5) BARS — mean flipper length per species with bootstrapped CI
+sns.barplot(data=penguins, x="species", y="flipper_length_mm",
+            hue="species", ax=ax_bars)
+ax_bars.set_title("Bars + CI")
+ax_bars.set_xticks([])  # species names are in the legend already
+
+fig.suptitle("One Figure, one GridSpec, five plot types", y=1.02)
+plt.show()
+
+#OR 
 
 fig.savefig("figure.svg")
+
 ```
 
 ![Five-panel composite figure built with GridSpec](images/gridspec.png)
@@ -160,43 +195,96 @@ SVG and PDF are vector formats (shapes, not pixels), so you can edit the figure 
 This version uses two open data sets: municipality boundaries from [Opendatasoft](https://public.opendatasoft.com/explore/dataset/georef-sweden-kommun/information/), and 2022 Riksdag election results from [Statistics Sweden's open API](https://www.scb.se/en/services/open-data-api/). It needs `pixi add geopandas requests` and an internet connection.
 
 ```python
-import io
+# Sweden municipal elections: winning party per kommun, static map.
+#
+# Requirements: pip install pandas geopandas matplotlib
+#
+# Data:
+#   - SCB PX-Web export "Elections to the Municipal Councils" (TAB2685_en.csv)
+#   - Kommun boundaries GeoJSON (okfse/sweden-geojson, WGS84, code in properties.id)
+
+import pandas as pd
 import geopandas as gpd
 import matplotlib.pyplot as plt
-import pandas as pd
-import requests
+import matplotlib.patches as mpatches
 
-# Boundaries: 290 simplified municipality polygons
-geo = gpd.read_file(
-    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/georef-sweden-kommun/exports/geojson"
-)
-geo["id"] = geo["kom_code"].str[0]    # codes arrive as one-item lists, e.g. ["0126"]
+# ----------------------------- configuration -----------------------------
+CSV_PATH  = "TAB2685_en.csv"                  # SCB PX-Web export
+GEOJSON   = "swedish_municipalities.geojson"  # kommun polygons
+YEAR      = 2022                              # <-- pick your election year here
+OUT_PNG   = f"winner_map_{YEAR}.png"
 
-# Vote share per party and municipality, 2022, as CSV
-url = ("https://api.scb.se/OV0104/v1/doris/en/ssd/START/ME/ME0104/ME0104C/ME0104T3")
-query = {
-    "query": [
-        {"code": "Region", "selection": {"filter": "item", "values": list(geo["id"])}},
-        {"code": "Partimm", "selection": {"filter": "item",
-         "values": ["M", "C", "FP", "KD", "MP", "S", "V", "SD"]}},
-        {"code": "ContentsCode", "selection": {"filter": "item", "values": ["ME0104B7"]}},
-        {"code": "Tid", "selection": {"filter": "item", "values": ["2022"]}},
-    ],
-    "response": {"format": "csv"},
+# official-ish Swedish party colors
+PARTY_COLORS = {
+    "The Social Democratic Party":    "#E8112D",
+    "The Moderate Party":             "#1B49DD",
+    "The Sweden Democrats":           "#DDDD66",
+    "The Centre Party":               "#009933",
+    "The Liberal Party":              "#006AB3",
+    "The Christian Democratic Party": "#000077",
+    "The Left Party":                "#AF0000",
+    "The Green Party":                "#00C853",
+    "Other Parties":                 "#B0B0B0",
 }
-resp = requests.post(url, json=query, timeout=60)
-resp.raise_for_status()
-votes = pd.read_csv(io.StringIO(resp.text))
-votes.columns = ["region", "party", "share"]
-votes["id"] = votes["region"].str[:4]    # "0114 Upplands Väsby" -> "0114"
+PARTIES = list(PARTY_COLORS)
 
-# The party with the highest vote share in each municipality
-winner = votes.loc[votes.groupby("id")["share"].idxmax(), ["id", "party"]]
+# ----------------------------- load results -----------------------------
+df = pd.read_csv(CSV_PATH, encoding="latin-1")   # SCB exports are latin-1
 
-fig, ax = plt.subplots(figsize=(4, 8))
-geo.merge(winner, on="id").plot(column="party", legend=True, ax=ax,
-                                legend_kwds={"loc": "upper left", "fontsize": 6})
+shares = (
+    df[df["observations"] == "Share of votes (of valid votes)"]
+      .rename(columns={"Elections to the Municipal Councils - results": "value"})
+)
+shares["value"] = pd.to_numeric(shares["value"], errors="coerce")  # '..' -> NaN
+shares = shares[shares["party mm"].isin(PARTIES)]                  # drop invalid/non-voters
+shares["kommun"] = shares["region"].str[:4]                        # '1080 Karlskrona' -> '1080'
+
+# pivot: one row per kommun-year, one column per party
+pv = shares.pivot_table(
+    index=["kommun", "election year"],
+    columns="party mm",
+    values="value",
+    aggfunc="first",
+).reset_index()
+
+# ----------------------------- pick the year -----------------------------
+sel = pv[pv["election year"] == YEAR].copy()
+assert len(sel) > 0, f"No data for {YEAR}. Available: {sorted(pv['election year'].unique())}"
+
+sel["winner"] = sel[PARTIES].idxmax(axis=1)          # largest party per kommun
+sel["winner_share"] = sel[PARTIES].max(axis=1)
+sel.loc[sel[PARTIES].isna().all(axis=1), "winner"] = None
+
+# ----------------------------- load polygons -----------------------------
+gdf = gpd.read_file(GEOJSON)
+gdf["kommun"] = gdf["id"].astype(str).str.zfill(4)    # keep zero-padded codes as strings
+
+merged = gdf.merge(sel, on="kommun", how="left")
+print(f"polygons: {len(gdf)}, matched kommuner: {merged['winner'].notna().sum()}")
+print(merged["winner"].value_counts())
+
+# ----------------------------- plot -----------------------------
+fig, ax = plt.subplots(figsize=(7, 13))
+merged.plot(
+    color=merged["winner"].map(PARTY_COLORS).fillna("#E5E7EB"),
+    linewidth=0.2,
+    edgecolor="white",
+    ax=ax,
+)
+
+present = [p for p in PARTIES if p in set(merged["winner"].dropna())]
+ax.legend(
+    handles=[mpatches.Patch(color=PARTY_COLORS[p], label=p.replace("The ", "")) for p in present],
+    loc="lower left",
+    fontsize=9,
+    title=f"Municipal election {YEAR}",
+)
+
 ax.set_axis_off()
+plt.tight_layout()
+plt.savefig(OUT_PNG, dpi=300, bbox_inches="tight")
+print(f"saved {OUT_PNG}")
+plt.show()
 ```
 
 ![Largest party by municipality in the 2022 Riksdag election](images/map.png){width=300}
