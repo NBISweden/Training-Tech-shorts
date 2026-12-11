@@ -302,14 +302,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="setup" class="level2">
 <h2 class="anchored" data-anchor-id="setup">Setup</h2>
 <p>tidymodels does not fit models itself: it calls other packages, called <em>engines</em>. Install the engines you use alongside it, plus <code>vip</code> for variable importance plots:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"tidymodels"</span>, <span class="st">"ranger"</span>, <span class="st">"xgboost"</span>, <span class="st">"glmnet"</span>, <span class="st">"kknn"</span>))</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">"bgreenwell/vip"</span>)   <span class="co"># vip was archived on CRAN in July 2026</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"tidymodels"</span>, <span class="st">"ranger"</span>, <span class="st">"xgboost"</span>, <span class="st">"glmnet"</span>, <span class="st">"kknn"</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"future"</span>, <span class="st">"vetiver"</span>, <span class="st">"pins"</span>, <span class="st">"plumber"</span>))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># vip was archived on CRAN in July 2026; install it from r-universe</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"vip"</span>, <span class="at">repos =</span> <span class="fu">c</span>(<span class="st">"https://bgreenwell.r-universe.dev"</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                                  <span class="st">"https://cloud.r-project.org"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidymodels)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tidymodels_prefer</span>()   <span class="co"># prefer tidymodels/tidyverse versions of clashing names, e.g. dplyr::filter()</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="the-data" class="level2">
 <h2 class="anchored" data-anchor-id="the-data">The data</h2>
-<p>The demo uses <code>cells</code> from the <code>modeldata</code> package: 2019 cells from a high-content screening experiment, each described by 56 image features. The task is to predict whether the image-analysis software segmented a cell poorly (<code>PS</code>, 1300 cells) or well (<code>WS</code>, 719 cells).</p>
+<p>The demo uses <code>cells</code> from the <code>modeldata</code> package: 2019 cells from a high-content screening experiment, each described by 56 image features. The task is to predict whether the image-analysis software segmented a cell poorly (<code>PS</code>, 1300 cells) or well (<code>WS</code>, 719 cells). The outcome is the <code>class</code> column.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(cells, <span class="at">package =</span> <span class="st">"modeldata"</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>cells <span class="ot">&lt;-</span> cells <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">-</span>case)   <span class="co"># drop the original train/test label</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
@@ -343,7 +346,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">step_YeoJohnson</span>(<span class="fu">all_numeric_predictors</span>()) <span class="sc">|&gt;</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">step_normalize</span>(<span class="fu">all_numeric_predictors</span>()) <span class="sc">|&gt;</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">step_corr</span>(<span class="fu">all_numeric_predictors</span>(), <span class="at">threshold =</span> <span class="fl">0.9</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>A recipe is a specification: it lists the steps but estimates nothing. Here, the Yeo-Johnson transformation reduces skew, <code>step_normalize()</code> centres and scales, and <code>step_corr()</code> removes the fewest predictors needed so that no remaining pair has an absolute correlation above 0.9. During resampling, each step is estimated on the current fold’s training portion only, so the held-out rows never influence the transformation.</p>
+<p>A recipe is a specification: it lists the steps but estimates nothing. Here, the Yeo-Johnson transformation reduces skew, <code>step_normalize()</code> centres and scales, and <code>step_corr()</code> tries to remove the fewest predictors needed so that no remaining pair has an absolute correlation above 0.9. During resampling, each step is estimated on the current fold’s training portion only, so the held-out rows never influence the transformation.</p>
 <p>To look inside, <code>prep()</code> estimates the steps and <code>bake()</code> applies them:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>cell_prep <span class="ot">&lt;-</span> <span class="fu">prep</span>(cell_rec)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bake</span>(cell_prep, <span class="at">new_data =</span> <span class="cn">NULL</span>) <span class="sc">|&gt;</span> <span class="fu">dim</span>()   <span class="co"># processed training data: 1514 rows, 34 columns</span></span>
@@ -365,19 +368,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="tune-hyperparameters-tune" class="level2">
 <h2 class="anchored" data-anchor-id="tune-hyperparameters-tune">Tune hyperparameters: tune</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>cell_metrics <span class="ot">&lt;-</span> <span class="fu">metric_set</span>(roc_auc, accuracy, brier_class)   <span class="co"># Brier: error of predicted probabilities, lower is better</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">345</span>)</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>rf_res <span class="ot">&lt;-</span> <span class="fu">tune_grid</span>(</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  rf_wf,</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">resamples =</span> cell_folds,</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">grid      =</span> <span class="dv">15</span>,</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">metrics   =</span> cell_metrics,</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">control   =</span> <span class="fu">control_grid</span>(<span class="at">save_pred =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(rf_res)</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="fu">show_best</span>(rf_res, <span class="at">metric =</span> <span class="st">"roc_auc"</span>, <span class="at">n =</span> <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>cell_metrics <span class="ot">&lt;-</span> <span class="fu">metric_set</span>(roc_auc, accuracy, brier_class)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># roc_auc: chance the model scores a random PS cell above a random WS cell</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># brier_class: error of predicted probabilities, lower is better</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">345</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>rf_res <span class="ot">&lt;-</span> <span class="fu">tune_grid</span>(</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  rf_wf,</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">resamples =</span> cell_folds,</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">grid      =</span> <span class="dv">15</span>,</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">metrics   =</span> cell_metrics,</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">control   =</span> <span class="fu">control_grid</span>(<span class="at">save_pred =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(rf_res)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="fu">show_best</span>(rf_res, <span class="at">metric =</span> <span class="st">"roc_auc"</span>, <span class="at">n =</span> <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>grid = 15</code> evaluates 15 combinations of the two <code>tune()</code> arguments, <code>mtry</code> (predictors tried at each split) and <code>min_n</code> (minimum node size), from a space-filling design (candidates spread evenly over the parameter ranges). Each combination is fitted on all five folds: 75 model fits in total. To run the fits in parallel, call <code>future::plan("multisession", workers = 4)</code> before <code>tune_grid()</code>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -394,7 +399,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>rf_last <span class="ot">&lt;-</span> <span class="fu">last_fit</span>(rf_final, cell_split, <span class="at">metrics =</span> cell_metrics)</span>
 <span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="fu">collect_metrics</span>(rf_last)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><code>finalize_workflow()</code> replaces each <code>tune()</code> placeholder with the best value. <code>last_fit()</code> fits the result on the whole training set and evaluates it once on the test set. In the demo (tidymodels 1.4.1, tune 2.0.1), the test ROC AUC was 0.878, close to the resampled 0.890: resampling gave an honest estimate. <code>collect_predictions(rf_last)</code> returns the test-set predictions for ROC curves and confusion matrices.</p>
+<p><code>finalize_workflow()</code> replaces each <code>tune()</code> placeholder with the best value. <code>last_fit()</code> fits the result on the whole training set and evaluates it once on the test set. In the demo (tidymodels 1.4.1, tune 2.0.1), the test ROC AUC was 0.878, close to the resampled 0.890, so the resampled estimate was a reasonable guide here. <code>collect_predictions(rf_last)</code> returns the test-set predictions for ROC curves and confusion matrices.</p>
 </section>
 <section id="swap-the-model" class="level2">
 <h2 class="anchored" data-anchor-id="swap-the-model">Swap the model</h2>
@@ -407,8 +412,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">345</span>)</span>
 <span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>xgb_res <span class="ot">&lt;-</span> <span class="fu">tune_grid</span>(xgb_wf, <span class="at">resamples =</span> cell_folds, <span class="at">grid =</span> <span class="dv">15</span>,</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>                     <span class="at">metrics =</span> cell_metrics)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The recipe, folds and metrics are reused unchanged. Boosted trees reached a resampled ROC AUC of 0.887 against 0.890 for the random forest, a difference smaller than the standard error (about 0.005), so neither model is better on this data.</p>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>                     <span class="at">metrics =</span> cell_metrics)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="fu">show_best</span>(xgb_res, <span class="at">metric =</span> <span class="st">"roc_auc"</span>, <span class="at">n =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The recipe, folds and metrics are reused unchanged. Boosted trees reached a resampled ROC AUC of 0.887 against 0.890 for the random forest, a difference smaller than the standard error (about 0.005, the <code>std_err</code> column), so this data cannot tell the two models apart.</p>
 </section>
 <section id="the-fitted-workflow-is-the-deployable-object" class="level2">
 <h2 class="anchored" data-anchor-id="the-fitted-workflow-is-the-deployable-object">The fitted workflow is the deployable object</h2>
@@ -463,7 +470,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_recipe</span>(cell_rec) <span class="sc">|&gt;</span></span>
 <span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_model</span>(<span class="fu">finalize_model</span>(rf_spec, rf_best)) <span class="sc">|&gt;</span></span>
 <span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_tailor</span>(cell_tailor)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The tailor is part of the workflow, so it is fitted, resampled and deployed together with the recipe and the model.</p>
+<p>The tailor is part of the workflow, so it is fitted and resampled together with the recipe and the model.</p>
 </section>
 <section id="deploy-vetiver" class="level3">
 <h3 class="anchored" data-anchor-id="deploy-vetiver">Deploy: vetiver</h3>
