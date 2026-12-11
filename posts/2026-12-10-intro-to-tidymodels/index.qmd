@@ -2,7 +2,7 @@
 title: "Introduction to Tidymodels"
 date: 2026-12-10
 date-modified: last-modified
-draft: true
+draft: false
 author:
   - Andrei Guliaev
 categories: [ "R", "Tidyverse", "Machine Learning", "Data Analysis" ]
