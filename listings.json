@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/2026-12-10-intro-to-tidymodels/index.html",
       "/posts/2026-11-26-software-best-practices/index.html",
       "/posts/2026-11-12-data-visualisation-for-publication-python/index.html",
       "/posts/2026-10-22-targets-r-workflow-manager/index.html",
