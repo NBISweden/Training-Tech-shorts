@@ -2,154 +2,154 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/write-up.html</loc>
-    <lastmod>2026-12-02T15:20:42.639Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.732Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-11-26-software-best-practices/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.639Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.732Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-10-22-targets-r-workflow-manager/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.638Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.729Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-09-24-intro-to-snakemake/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.638Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.729Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-08-27-dotfile-management/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.636Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.728Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-05-28-nf-core-modules/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.557Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.617Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-04-09-working-reproducibly/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.555Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.616Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-03-12-github-pull-requests-code-review/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.554Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.615Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-02-12-working-with-R-packages/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.551Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.612Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2025-12-11-nextflow-best-practices/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.547Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.605Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2025-11-13-pixi-tools-offline/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.547Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.604Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2025-06-10-container-registry-intro/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.546Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.604Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2025-05-13-nextflow-when-to-use/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.546Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.604Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2025-03-18-github-readmes/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.545Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.602Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2025-01-21-pixi-intro/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.544Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.601Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2024-05-14-quarto-to-confluence/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.539Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.594Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2024-04-16-quarto-intro/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.539Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.594Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2024-03-12-github-collaboration/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.539Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.594Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/contributing.html</loc>
-    <lastmod>2026-12-02T15:20:42.539Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.593Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/cheatsheets.html</loc>
-    <lastmod>2026-12-02T15:20:42.539Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.593Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.539Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.593Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2024-03-19-git-intro/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.539Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.594Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2024-05-07-gitpod-intro/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.539Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.594Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2024-06-04-apptainer-intro/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.544Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.601Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2025-02-18-vscode-intro/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.544Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.601Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2025-04-15-ssh-config-intro/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.545Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.604Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2025-05-27-various-tips-and-tricks/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.546Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.604Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2025-10-23-introduction-to-docker/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.547Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.604Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2025-11-27-nextflow-foundations/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.547Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.605Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-01-22-github-actions/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.551Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.611Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-02-26-copilot-sensitive-data/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.553Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.615Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-03-26-reintroduction-to-pixi/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.554Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.615Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-04-23-configure-and-make/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.555Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.616Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-06-11-blender-intro/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.636Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.728Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-09-10-nf-test-nextflow-testing-framework/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.636Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.729Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-10-08-5-minute-tool-tips-showcase/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.638Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.729Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/posts/2026-11-12-data-visualisation-for-publication-python/index.html</loc>
-    <lastmod>2026-12-02T15:20:42.639Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.731Z</lastmod>
   </url>
   <url>
     <loc>https://NBISweden.github.io/Training-Tech-shorts/schedule.html</loc>
-    <lastmod>2026-12-02T15:20:42.639Z</lastmod>
+    <lastmod>2026-12-11T11:46:52.732Z</lastmod>
   </url>
 </urlset>
