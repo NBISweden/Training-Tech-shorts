@@ -52,8 +52,11 @@ tidymodels does not fit models itself: it calls other packages, called
 variable importance plots:
 
 ```{.r}
-install.packages(c("tidymodels", "ranger", "xgboost", "glmnet", "kknn"))
-pak::pak("bgreenwell/vip")   # vip was archived on CRAN in July 2026
+install.packages(c("tidymodels", "ranger", "xgboost", "glmnet", "kknn",
+                   "future", "vetiver", "pins", "plumber"))
+# vip was archived on CRAN in July 2026; install it from r-universe
+install.packages("vip", repos = c("https://bgreenwell.r-universe.dev",
+                                  "https://cloud.r-project.org"))
 ```
 
 ```{.r}
@@ -66,7 +69,8 @@ tidymodels_prefer()   # prefer tidymodels/tidyverse versions of clashing names, 
 The demo uses `cells` from the `modeldata` package: 2019 cells from a
 high-content screening experiment, each described by 56 image features.
 The task is to predict whether the image-analysis software segmented a
-cell poorly (`PS`, 1300 cells) or well (`WS`, 719 cells).
+cell poorly (`PS`, 1300 cells) or well (`WS`, 719 cells). The outcome is
+the `class` column.
 
 ```{.r}
 data(cells, package = "modeldata")
@@ -108,10 +112,11 @@ cell_rec <- recipe(class ~ ., data = cell_train) |>
 
 A recipe is a specification: it lists the steps but estimates nothing.
 Here, the Yeo-Johnson transformation reduces skew, `step_normalize()`
-centres and scales, and `step_corr()` removes the fewest predictors
-needed so that no remaining pair has an absolute correlation above 0.9. During resampling, each step is
-estimated on the current fold's training portion only, so the held-out
-rows never influence the transformation.
+centres and scales, and `step_corr()` tries to remove the fewest
+predictors needed so that no remaining pair has an absolute correlation
+above 0.9. During resampling, each step is estimated on the current
+fold's training portion only, so the held-out rows never influence the
+transformation.
 
 To look inside, `prep()` estimates the steps and `bake()` applies them:
 
@@ -151,7 +156,9 @@ training data.
 ## Tune hyperparameters: tune
 
 ```{.r}
-cell_metrics <- metric_set(roc_auc, accuracy, brier_class)   # Brier: error of predicted probabilities, lower is better
+cell_metrics <- metric_set(roc_auc, accuracy, brier_class)
+# roc_auc: chance the model scores a random PS cell above a random WS cell
+# brier_class: error of predicted probabilities, lower is better
 
 set.seed(345)
 rf_res <- tune_grid(
@@ -169,10 +176,9 @@ show_best(rf_res, metric = "roc_auc", n = 5)
 `grid = 15` evaluates 15 combinations of the two `tune()` arguments,
 `mtry` (predictors tried at each split) and `min_n` (minimum node size),
 from a space-filling design (candidates spread evenly over the parameter
-ranges). Each combination is fitted on all five folds: 75
-model fits in total. To run the fits in
-parallel, call `future::plan("multisession", workers = 4)` before
-`tune_grid()`.
+ranges). Each combination is fitted on all five folds: 75 model fits in
+total. To run the fits in parallel, call
+`future::plan("multisession", workers = 4)` before `tune_grid()`.
 
 ![Resampled accuracy, Brier score and ROC AUC for the 15 random forest candidates.](images/tune-results.png)
 
@@ -191,8 +197,8 @@ collect_metrics(rf_last)
 `finalize_workflow()` replaces each `tune()` placeholder with the best
 value. `last_fit()` fits the result on the whole training set and
 evaluates it once on the test set. In the demo (tidymodels 1.4.1, tune
-2.0.1), the test ROC AUC was 0.878, close to the resampled 0.890:
-resampling gave an honest estimate.
+2.0.1), the test ROC AUC was 0.878, close to the resampled 0.890, so the
+resampled estimate was a reasonable guide here.
 `collect_predictions(rf_last)` returns the test-set predictions for ROC
 curves and confusion matrices.
 
@@ -209,12 +215,14 @@ xgb_wf <- rf_wf |> update_model(xgb_spec)   # same recipe, new model
 set.seed(345)
 xgb_res <- tune_grid(xgb_wf, resamples = cell_folds, grid = 15,
                      metrics = cell_metrics)
+
+show_best(xgb_res, metric = "roc_auc", n = 1)
 ```
 
 The recipe, folds and metrics are reused unchanged. Boosted trees reached
 a resampled ROC AUC of 0.887 against 0.890 for the random forest, a
-difference smaller than the standard error (about 0.005), so neither
-model is better on this data.
+difference smaller than the standard error (about 0.005, the `std_err`
+column), so this data cannot tell the two models apart.
 
 ## The fitted workflow is the deployable object
 
@@ -283,8 +291,8 @@ rf_tailored_wf <- workflow() |>
   add_tailor(cell_tailor)
 ```
 
-The tailor is part of the workflow, so it is fitted, resampled and
-deployed together with the recipe and the model.
+The tailor is part of the workflow, so it is fitted and resampled
+together with the recipe and the model.
 
 ### Deploy: vetiver
 
