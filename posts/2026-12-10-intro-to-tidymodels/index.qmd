@@ -1,0 +1,325 @@
+---
+title: "Introduction to Tidymodels"
+date: 2026-12-10
+date-modified: last-modified
+draft: true
+author:
+  - Andrei Guliaev
+categories: [ "R", "Tidyverse", "Machine Learning", "Data Analysis" ]
+---
+
+## Introduction
+
+[tidymodels](https://www.tidymodels.org/) is a collection of R packages for
+machine learning that share one consistent interface and the design
+principles of the tidyverse. It addresses two common problems with
+modelling in R:
+
+- **Every modelling package has its own interface.** `ranger` accepts a
+  formula, while `glmnet` needs a numeric matrix and a separate outcome
+  vector. Switching to a different model means rewriting the code around
+  it.
+- **The obvious workflow leaks information.** If you normalise or filter
+  features on the full dataset and only then cross-validate, the held-out
+  rows have already shaped the preprocessing, and the performance
+  estimates come out optimistic.
+
+tidymodels puts every model behind one interface, and makes preprocessing
+part of the model so that it is re-estimated inside each resample (each
+cross-validation fold).
+
+## The packages
+
+Each step of a modelling analysis has its own tidymodels package. The
+first column is general machine-learning practice; the other two are
+tidymodels names.
+
+| Step | Package | Key functions |
+|---|---|---|
+| Split and resample the data | rsample | `initial_split()`, `vfold_cv()` |
+| Preprocess features | recipes | `recipe()`, `step_*()` |
+| Specify a model | parsnip | `rand_forest()`, `set_engine()` |
+| Bundle preprocessing and model | workflows | `workflow()` |
+| Tune hyperparameters | tune, dials | `tune_grid()` |
+| Measure performance | yardstick | `metric_set()`, `roc_auc()` |
+
+`library(tidymodels)` loads all of them.
+
+## Setup
+
+tidymodels does not fit models itself: it calls other packages, called
+*engines*. Install the engines you use alongside it, plus `vip` for
+variable importance plots:
+
+```{.r}
+install.packages(c("tidymodels", "ranger", "xgboost", "glmnet", "kknn"))
+pak::pak("bgreenwell/vip")   # vip was archived on CRAN in July 2026
+```
+
+```{.r}
+library(tidymodels)
+tidymodels_prefer()   # prefer tidymodels/tidyverse versions of clashing names, e.g. dplyr::filter()
+```
+
+## The data
+
+The demo uses `cells` from the `modeldata` package: 2019 cells from a
+high-content screening experiment, each described by 56 image features.
+The task is to predict whether the image-analysis software segmented a
+cell poorly (`PS`, 1300 cells) or well (`WS`, 719 cells).
+
+```{.r}
+data(cells, package = "modeldata")
+cells <- cells |> select(-case)   # drop the original train/test label
+```
+
+## Spend the data budget: rsample
+
+```{.r}
+set.seed(123)
+cell_split <- initial_split(cells, prop = 0.75, strata = class)
+cell_train <- training(cell_split)
+cell_test  <- testing(cell_split)
+
+set.seed(234)
+cell_folds <- vfold_cv(cell_train, v = 5, strata = class)
+```
+
+The test set (25% of cells) stays untouched until the final evaluation.
+All tuning and model comparison happens on five cross-validation folds of
+the training set. `strata = class` keeps the PS:WS ratio the same in every
+split.
+
+::: {.callout-tip}
+## Resample by group
+With several samples per patient, batch or plate, use
+`group_vfold_cv(cell_train, group = patient_id)` so that one group never
+lands on both sides of a fold.
+:::
+
+## Preprocess features: recipes
+
+```{.r}
+cell_rec <- recipe(class ~ ., data = cell_train) |>
+  step_YeoJohnson(all_numeric_predictors()) |>
+  step_normalize(all_numeric_predictors()) |>
+  step_corr(all_numeric_predictors(), threshold = 0.9)
+```
+
+A recipe is a specification: it lists the steps but estimates nothing.
+Here, the Yeo-Johnson transformation reduces skew, `step_normalize()`
+centres and scales, and `step_corr()` removes the fewest predictors
+needed so that no remaining pair has an absolute correlation above 0.9. During resampling, each step is
+estimated on the current fold's training portion only, so the held-out
+rows never influence the transformation.
+
+To look inside, `prep()` estimates the steps and `bake()` applies them:
+
+```{.r}
+cell_prep <- prep(cell_rec)
+bake(cell_prep, new_data = NULL) |> dim()   # processed training data: 1514 rows, 34 columns
+tidy(cell_prep, number = 3)                 # the 23 predictors step_corr removed
+```
+
+## Specify a model: parsnip
+
+```{.r}
+rf_spec <- rand_forest(mtry = tune(), min_n = tune(), trees = 500) |>
+  set_engine("ranger", importance = "impurity") |>
+  set_mode("classification")
+```
+
+A model specification has three parts: the model type
+(`rand_forest()`), the engine that fits it (`ranger`), and the mode
+(classification or regression). `tune()` marks a hyperparameter (a
+setting chosen before fitting, not learned from the data) to optimise
+later. `rf_spec |> translate()` prints the `ranger::ranger()`
+call that parsnip will make.
+
+## Bundle recipe and model: workflows
+
+```{.r}
+rf_wf <- workflow() |>
+  add_recipe(cell_rec) |>
+  add_model(rf_spec)
+```
+
+A workflow fits and predicts as one object. When it predicts on new data,
+it applies the recipe first, with the parameters estimated from the
+training data.
+
+## Tune hyperparameters: tune
+
+```{.r}
+cell_metrics <- metric_set(roc_auc, accuracy, brier_class)   # Brier: error of predicted probabilities, lower is better
+
+set.seed(345)
+rf_res <- tune_grid(
+  rf_wf,
+  resamples = cell_folds,
+  grid      = 15,
+  metrics   = cell_metrics,
+  control   = control_grid(save_pred = TRUE)
+)
+
+autoplot(rf_res)
+show_best(rf_res, metric = "roc_auc", n = 5)
+```
+
+`grid = 15` evaluates 15 combinations of the two `tune()` arguments,
+`mtry` (predictors tried at each split) and `min_n` (minimum node size),
+from a space-filling design (candidates spread evenly over the parameter
+ranges). Each combination is fitted on all five folds: 75
+model fits in total. To run the fits in
+parallel, call `future::plan("multisession", workers = 4)` before
+`tune_grid()`.
+
+![Resampled accuracy, Brier score and ROC AUC for the 15 random forest candidates.](images/tune-results.png)
+
+The best candidates reach a mean ROC AUC of about 0.89 across folds.
+
+## Evaluate once on the test set
+
+```{.r}
+rf_best  <- select_best(rf_res, metric = "roc_auc")
+rf_final <- finalize_workflow(rf_wf, rf_best)
+
+rf_last <- last_fit(rf_final, cell_split, metrics = cell_metrics)
+collect_metrics(rf_last)
+```
+
+`finalize_workflow()` replaces each `tune()` placeholder with the best
+value. `last_fit()` fits the result on the whole training set and
+evaluates it once on the test set. In the demo (tidymodels 1.4.1, tune
+2.0.1), the test ROC AUC was 0.878, close to the resampled 0.890:
+resampling gave an honest estimate.
+`collect_predictions(rf_last)` returns the test-set predictions for ROC
+curves and confusion matrices.
+
+## Swap the model
+
+```{.r}
+xgb_spec <- boost_tree(trees = 500, tree_depth = tune(),
+                       learn_rate = tune(), min_n = tune()) |>
+  set_engine("xgboost") |>
+  set_mode("classification")
+
+xgb_wf <- rf_wf |> update_model(xgb_spec)   # same recipe, new model
+
+set.seed(345)
+xgb_res <- tune_grid(xgb_wf, resamples = cell_folds, grid = 15,
+                     metrics = cell_metrics)
+```
+
+The recipe, folds and metrics are reused unchanged. Boosted trees reached
+a resampled ROC AUC of 0.887 against 0.890 for the random forest, a
+difference smaller than the standard error (about 0.005), so neither
+model is better on this data.
+
+## The fitted workflow is the deployable object
+
+```{.r}
+fitted_wf <- extract_workflow(rf_last)
+predict(fitted_wf, new_data = cell_test |> slice(1:5), type = "prob")
+
+extract_fit_parsnip(rf_last) |> vip::vip(num_features = 10)
+```
+
+`fitted_wf` takes raw data, applies the recipe and returns class
+probabilities. `vip::vip()` plots variable importance from the underlying
+`ranger` fit.
+
+## Going further
+
+### Compare many models: workflowsets
+
+`workflow_set()` crosses every preprocessor with every model and tunes
+all combinations on the same folds. Here, a second recipe replaces
+`step_corr()` with principal components, and two more models join the
+random forest:
+
+```{.r}
+pca_rec <- recipe(class ~ ., data = cell_train) |>
+  step_YeoJohnson(all_numeric_predictors()) |>
+  step_normalize(all_numeric_predictors()) |>
+  step_pca(all_numeric_predictors(), num_comp = 10)
+
+lasso_spec <- logistic_reg(penalty = tune(), mixture = 1) |>
+  set_engine("glmnet")
+
+knn_spec <- nearest_neighbor(neighbors = tune()) |>
+  set_engine("kknn") |>
+  set_mode("classification")
+
+cell_set <- workflow_set(
+  preproc = list(basic = cell_rec, pca = pca_rec),
+  models  = list(lasso = lasso_spec, rf = rf_spec, knn = knn_spec)
+)
+
+cell_set_res <- workflow_map(cell_set, fn = "tune_grid",
+                             resamples = cell_folds, grid = 8,
+                             metrics = cell_metrics, seed = 2026)
+
+autoplot(cell_set_res, rank_metric = "roc_auc", metric = "roc_auc",
+         select_best = TRUE)
+```
+
+![The six preprocessor and model combinations, ranked by resampled ROC AUC.](images/workflowset-ranking.png)
+
+### Post-process predictions: tailor
+
+A tailor adjusts predictions after the model, for example by moving the
+classification threshold. Here a cell is called `PS` when its predicted
+`PS` probability is at least 0.4 instead of 0.5. `finalize_model()` fills
+the tuned values into the model specification alone:
+
+```{.r}
+cell_tailor <- tailor() |>
+  adjust_probability_threshold(threshold = 0.4)
+
+rf_tailored_wf <- workflow() |>
+  add_recipe(cell_rec) |>
+  add_model(finalize_model(rf_spec, rf_best)) |>
+  add_tailor(cell_tailor)
+```
+
+The tailor is part of the workflow, so it is fitted, resampled and
+deployed together with the recipe and the model.
+
+### Deploy: vetiver
+
+[vetiver](https://vetiver.posit.co/) versions a fitted workflow on a
+[pins](https://pins.rstudio.com/) board (versioned storage for R
+objects) and serves it as a REST API:
+
+```{.r}
+library(vetiver)
+library(pins)
+
+v <- vetiver_model(fitted_wf, model_name = "cell-segmentation-rf")
+board <- board_folder("models", versioned = TRUE)
+vetiver_pin_write(board, v)
+
+plumber::pr() |> vetiver_api(v) |> plumber::pr_run(port = 8080)
+```
+
+## Key takeaways
+
+- **Why does tidymodels put preprocessing inside the workflow instead of
+  applying it to the data first?** So that it is re-estimated within each
+  resample, and the held-out data never influences it.
+- **When do you use the test set?** Once, with `last_fit()`, after every
+  tuning and model choice is made.
+- A model specification is a type, an engine and a mode. Changing the
+  model is a change to one object; the data split, recipe and metrics
+  stay the same.
+- A fitted workflow is the deployable unit: it takes raw data and returns
+  predictions.
+
+## Further resources
+
+- [Get Started with tidymodels](https://www.tidymodels.org/start/)
+- [*Tidy Modeling with R*](https://www.tmwr.org/), by Max Kuhn and Julia
+  Silge
+- [Search all recipe steps and parsnip models](https://www.tidymodels.org/find/)
+- [vetiver documentation](https://vetiver.posit.co/)
